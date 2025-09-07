@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Task Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #4a6fc7;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .date-display {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .task-input {
+            padding: 20px;
+            background: #f5f7fa;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .task-input input, .task-input textarea {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        
+        .task-input textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .task-input button {
+            background: #4a6fc7;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        .task-input button:hover {
+            background: #3b5aa6;
+        }
+        
+        .tasks-container {
+            padding: 20px;
+        }
+        
+        .day-section {
+            margin-bottom: 25px;
+        }
+        
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .day-title {
+            font-size: 20px;
+            color: #333;
+        }
+        
+        .task-list {
+            list-style-type: none;
+        }
+        
+        .task-item {
+            background: white;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .task-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .task-checkbox {
+            margin-right: 15px;
+            margin-top: 3px;
+        }
+        
+        .task-content {
+            flex: 1;
+        }
+        
+        .task-title {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .task-description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .repeat-section {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .repeat-checkbox {
+            margin-right: 8px;
+        }
+        
+        .repeat-text {
+            font-size: 13px;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .edit-btn, .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #6c757d;
+            transition: color 0.2s;
+        }
+        
+        .edit-btn:hover {
+            color: #4a6fc7;
+        }
+        
+        .delete-btn:hover {
+            color: #dc3545;
+        }
+        
+        .completed .task-title {
+            text-decoration: line-through;
+            color: #888;
+        }
+        
+        .completed .task-description {
+            color: #aaa;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .task-item {
+                flex-direction: column;
+            }
+            
+            .task-actions {
+                align-self: flex-end;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Daily Task Manager</h1>
+            <div class="date-display" id="current-date">Monday, January 1, 2023</div>
+        </header>
+        
+        <div class="task-input">
+            <input type="text" id="task-title" placeholder="Add a new task...">
+            <textarea id="task-description" placeholder="Add description (what action to perform)..." ></textarea>
+            <button id="add-task">Add Task</button>
+        </div>
+        
+        <div class="tasks-container">
+            <div class="day-section">
+                <div class="day-header">
+                    <h2 class="day-title">Today's Tasks</h2>
+                </div>
+                <ul class="task-list" id="today-tasks">
+                    <!-- Today's tasks will be added here -->
+                </ul>
+            </div>
+            
+            <div class="day-section">
+                <div class="day-header">
+                    <h2 class="day-title">Upcoming Days</h2>
+                </div>
+                <ul class="task-list" id="upcoming-tasks">
+                    <!-- Tasks for upcoming days will be added here -->
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update current date
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', options);
+            
+            // Sample tasks for demonstration
+            const sampleTasks = [
+                { 
+                    title: 'Complete project proposal', 
+                    description: 'Finish the project proposal document and send it to the client for review.', 
+                    completed: false,
+                    repeat: { daily: false }
+                },
+                { 
+                    title: 'Morning workout', 
+                    description: '30 minutes of cardio and strength training', 
+                    completed: true,
+                    repeat: { daily: true }
+                },
+                { 
+                    title: 'Team meeting', 
+                    description: 'Weekly team sync-up at 10:00 AM', 
+                    completed: false,
+                    repeat: { daily: false }
+                }
+            ];
+            
+            let tasks = JSON.parse(localStorage.getItem('tasks')) || sampleTasks;
+            
+            // Render tasks
+            renderTasks();
+            
+            // Add task event listener
+            document.getElementById('add-task').addEventListener('click', function() {
+                const titleInput = document.getElementById('task-title');
+                const descInput = document.getElementById('task-description');
+                
+                const title = titleInput.value.trim();
+                const description = descInput.value.trim();
+                
+                if (title) {
+                    tasks.push({
+                        title,
+                        description,
+                        completed: false,
+                        repeat: { daily: false }
+                    });
+                    
+                    saveTasks();
+                    renderTasks();
+                    
+                    // Clear inputs
+                    titleInput.value = '';
+                    descInput.value = '';
+                }
+            });
+            
+            // Save tasks to localStorage
+            function saveTasks() {
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+            }
+            
+            // Render tasks to the DOM
+            function renderTasks() {
+                const todayTasksList = document.getElementById('today-tasks');
+                const upcomingTasksList = document.getElementById('upcoming-days');
+                
+                // Clear existing tasks
+                todayTasksList.innerHTML = '';
+                
+                // Render today's tasks
+                tasks.forEach((task, index) => {
+                    const taskElement = createTaskElement(task, index);
+                    todayTasksList.appendChild(taskElement);
+                });
+            }
+            
+            // Create task element
+            function createTaskElement(task, index) {
+                const li = document.createElement('li');
+                li.className = 'task-item' + (task.completed ? ' completed' : '');
+                
+                li.innerHTML = `
+                    <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''}>
+                    <div class="task-content">
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-description">${task.description}</div>
+                        <div class="repeat-section">
+                            <input type="checkbox" class="repeat-checkbox" ${task.repeat.daily ? 'checked' : ''}>
+                            <span class="repeat-text">Repeat this task daily</span>
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <button class="edit-btn">✏️</button>
+                        <button class="delete-btn">🗑️</button>
+                    </div>
+                `;
+                
+                // Add event listeners
+                const checkbox = li.querySelector('.task-checkbox');
+                checkbox.addEventListener('change', function() {
+                    tasks[index].completed = this.checked;
+                    li.classList.toggle('completed', this.checked);
+                    saveTasks();
+                });
+                
+                const repeatCheckbox = li.querySelector('.repeat-checkbox');
+                repeatCheckbox.addEventListener('change', function() {
+                    tasks[index].repeat.daily = this.checked;
+                    saveTasks();
+                });
+                
+                const editBtn = li.querySelector('.edit-btn');
+                editBtn.addEventListener('click', function() {
+                    editTask(index);
+                });
+                
+                const deleteBtn = li.querySelector('.delete-btn');
+                deleteBtn.addEventListener('click', function() {
+                    tasks.splice(index, 1);
+                    saveTasks();
+                    renderTasks();
+                });
+                
+                return li;
+            }
+            
+            // Edit task function
+            function editTask(index) {
+                const task = tasks[index];
+                
+                const newTitle = prompt('Edit task title:', task.title);
+                if (newTitle === null) return;
+                
+                const newDescription = prompt('Edit task description:', task.description);
+                if (newDescription === null) return;
+                
+                tasks[index].title = newTitle;
+                tasks[index].description = newDescription;
+                
+                saveTasks();
+                renderTasks();
+            }
+        });
+    </script>
+</body>
+</html>
